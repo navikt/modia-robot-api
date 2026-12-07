@@ -107,7 +107,7 @@ class SFServiceTest {
                     DialogMelding(
                         sendtDato = "2026-01-01T10:00:00Z",
                         fra = MeldingFra("NAVIDENT", ROBOT),
-                        fritekst = "Innholdet i denne henvendelsen er slettet av NAV.",
+                        fritekst = "Innholdet i denne henvendelsen er slettet av Nav.",
                         meldingsId = "egen",
                         sladding = true,
                         sladdet = true,

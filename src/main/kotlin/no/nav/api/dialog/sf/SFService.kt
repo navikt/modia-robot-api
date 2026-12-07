@@ -32,7 +32,7 @@ class SFService(
                     DialogMelding(
                         sendtDato = melding.sendtDato,
                         fra = MeldingFra(melding.fra.identType.value, melding.fra.ident, melding.fra.navEnhet),
-                        fritekst = if (kassert) "Innholdet i denne henvendelsen er slettet av NAV." else melding.fritekst,
+                        fritekst = if (kassert) "Innholdet i denne henvendelsen er slettet av Nav." else melding.fritekst,
                         lestDato = melding.lestDato,
                         kanal = melding.kanal?.value,
                         meldingsId = melding.meldingsId,
