@@ -6,6 +6,8 @@ import no.nav.utils.parse
 
 object MockEnv : Env {
     override val jwksUrl: String = ""
+    override val azureIssuer: String = "https://issuer.example.test"
+    override val azureAppClientId: String = "modia-robot-api-test"
     override val kontonummerRegisterUrl: String = ""
     override val kontonummerRegisterScope = DownstreamApi.parse("::")
     override val oppfolgingUrl: String = ""

@@ -10,6 +10,8 @@ interface Env {
     }
 
     val jwksUrl: String
+    val azureIssuer: String
+    val azureAppClientId: String
     val oppfolgingUrl: String
     val oppfolgingScope: DownstreamApi
     val syfoUrl: String
@@ -36,6 +38,8 @@ interface Env {
 
 class EnvImpl : Env {
     override val jwksUrl: String = getRequiredConfig("AZURE_OPENID_CONFIG_JWKS_URI")
+    override val azureIssuer: String = getRequiredConfig("AZURE_OPENID_CONFIG_ISSUER")
+    override val azureAppClientId: String = getRequiredConfig("AZURE_APP_CLIENT_ID")
     override val oppfolgingUrl: String = getRequiredConfig("OPPFOLGING_URL")
     override val oppfolgingScope: DownstreamApi = getRequiredConfig("OPPFOLGING_SCOPE").toDownstreamApi()
     override val syfoUrl: String = getRequiredConfig("SYFO_URL")
