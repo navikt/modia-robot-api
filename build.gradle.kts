@@ -2,6 +2,7 @@ import com.expediagroup.graphql.plugin.gradle.config.GraphQLScalar
 import com.expediagroup.graphql.plugin.gradle.config.GraphQLSerializer
 import com.expediagroup.graphql.plugin.gradle.tasks.GraphQLDownloadSDLTask
 import com.expediagroup.graphql.plugin.gradle.tasks.GraphQLGenerateClientTask
+import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
 val ktor_version = "3.6.2"
 val kotlin_version = "2.0.21"
@@ -169,6 +170,26 @@ tasks.register<GraphQLGenerateClientTask>("generatePDLClient") {
 }
 
 val generatedSourcesPath = layout.buildDirectory.dir("generated/source/openapi")
+val generatedSfSourcesPath = layout.buildDirectory.dir("generated/source/salesforce")
+
+val generateSfModels =
+    tasks.register<GenerateTask>("generateSfModels") {
+        remoteInputSpec.set(
+            "https://raw.githubusercontent.com/navikt/crm-henvendelse/94dc7f5c095582b5b992969caca17f4ddb19f3e7/Api/henvendelse_api.json",
+        )
+        outputDir.set(generatedSfSourcesPath)
+        generatorName.set("kotlin")
+        modelPackage.set("no.nav.api.generated.sf.models")
+        globalProperties.set(
+            mapOf(
+                "models" to "Henvendelse,Melding,MeldingFra,Journalpost,Markering",
+                "modelDocs" to "false",
+                "modelTests" to "false",
+            ),
+        )
+        configOptions.set(mapOf("serializationLibrary" to "kotlinx_serialization"))
+        typeMappings.set(mapOf("DateTime" to "kotlin.String"))
+    }
 
 openApiGenerate {
     inputSpec.set("${project.projectDir}/src/main/resources/kodeverk/openapi.json")
@@ -188,7 +209,7 @@ tasks {
     register("generateApi") {
         group = "build"
         description = "Generate API"
-        dependsOn("openApiGenerate")
+        dependsOn("openApiGenerate", generateSfModels)
     }
     processResources {
         dependsOn("generateApi", "generatePDLClient")
@@ -203,6 +224,7 @@ sourceSets {
     main {
         kotlin {
             srcDir(generatedSourcesPath.map { it.dir("src/main/kotlin") })
+            srcDir(generatedSfSourcesPath.map { it.dir("src/main/kotlin") })
         }
     }
 }

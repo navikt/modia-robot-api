@@ -76,7 +76,7 @@ fun Application.configureOpenApi() {
 
 private const val SWAGGER_UI_PATH = "swagger-ui"
 private const val SWAGGER_UI_ASSETS = "$SWAGGER_UI_PATH/assets"
-private const val OPENAPI_VERSJON = "1.0.0"
+private const val OPENAPI_VERSJON = "1.1.0"
 
 /**
  * Server Swagger-UI fra webjar-en `org.webjars:swagger-ui` på klassestien.

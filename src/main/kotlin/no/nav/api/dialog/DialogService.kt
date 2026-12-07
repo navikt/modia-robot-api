@@ -2,6 +2,7 @@ package no.nav.api.dialog
 
 import kotlinx.serialization.Serializable
 import no.nav.api.dialog.saf.SafService
+import no.nav.api.dialog.sf.DialogMelding
 import no.nav.api.dialog.sf.SFService
 import no.nav.api.pdl.PdlService
 import no.nav.modiapersonoversikt.commondomain.TemagruppeTemaMapping.hentTemagruppeForTema
@@ -11,6 +12,12 @@ class DialogService(
     private val sfService: SFService,
     private val pdlService: PdlService,
 ) {
+    suspend fun hentMeldinger(
+        kjedeId: String,
+        robotIdent: String,
+        token: String,
+    ): List<DialogMelding>? = sfService.hentMeldinger(kjedeId, robotIdent, token)
+
     abstract class Melding {
         abstract val tekst: String
         abstract val tema: String
