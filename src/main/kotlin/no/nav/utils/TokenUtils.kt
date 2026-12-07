@@ -1,11 +1,14 @@
 package no.nav.utils
 
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.auth.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 import no.nav.common.token_client.client.MachineToMachineTokenClient
 import no.nav.common.token_client.client.OnBehalfOfTokenClient
+import no.nav.plugins.NAV_IDENT_CLAIM
+import no.nav.plugins.WebStatusException
 
 class DownstreamApi(
     val cluster: String,
@@ -61,3 +64,15 @@ fun ApplicationCall.getJWTPrincipalSubject() =
     checkNotNull(this.principal<JWTPrincipal>()?.subject) {
         "Could not extract subject from JWT"
     }
+
+fun ApplicationCall.getJWTPrincipalIdent(): String {
+    val jwtPrincipal = principal<JWTPrincipal>()
+    val ident =
+        jwtPrincipal
+            ?.payload
+            ?.claims
+            ?.get(NAV_IDENT_CLAIM)
+            ?.asString() ?: jwtPrincipal?.subject?.uppercase()
+    return ident?.takeIf { it.isNotBlank() }
+        ?: throw WebStatusException("Robotident mangler", HttpStatusCode.Unauthorized)
+}

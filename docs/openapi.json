@@ -17,6 +17,81 @@
                 "required": [],
                 "type": "object"
             },
+            "DialogMelding": {
+                "properties": {
+                    "fra": {
+                        "$ref": "#/components/schemas/MeldingFra"
+                    },
+                    "fritekst": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "kanal": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "lestDato": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "meldingsId": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "sendtDato": {
+                        "type": "string"
+                    },
+                    "sladdet": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "boolean"
+                            }
+                        ]
+                    },
+                    "sladding": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "boolean"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "fra",
+                    "sendtDato"
+                ],
+                "type": "object"
+            },
             "DialogServiceMeldingRequestV2": {
                 "properties": {
                     "enhet": {
@@ -188,6 +263,12 @@
                 "required": [],
                 "type": "object"
             },
+            "List-DialogMelding": {
+                "items": {
+                    "$ref": "#/components/schemas/DialogMelding"
+                },
+                "type": "array"
+            },
             "List-SkrivestotteClientTekst": {
                 "items": {
                     "$ref": "#/components/schemas/SkrivestotteClientTekst"
@@ -207,6 +288,37 @@
             "LocalDateTime": {
                 "format": "date-time",
                 "type": "string"
+            },
+            "MeldingFra": {
+                "properties": {
+                    "ident": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ]
+                    },
+                    "identType": {
+                        "type": "string"
+                    },
+                    "navEnhet": {
+                        "oneOf": [
+                            {
+                                "type": "null"
+                            },
+                            {
+                                "type": "string"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "identType"
+                ],
+                "type": "object"
             },
             "Navn": {
                 "properties": {
@@ -631,7 +743,7 @@
     },
     "info": {
         "title": "modia-robot-api",
-        "version": "1.0.0"
+        "version": "1.1.0"
     },
     "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
     "openapi": "3.1.0",
@@ -714,6 +826,99 @@
                     "Debug"
                 ]
             }
+        },
+        "/api/dialog/melding/{traadId}": {
+            "get": {
+                "deprecated": false,
+                "description": "Hentes direkte fra Salesforce. Bare meldinger med innlogget robotident som avsender returneres. Kassert innhold skjermes. Det gjøres ingen ekstra kontroll av tilgang til journalførte temaer.",
+                "parameters": [
+                    {
+                        "deprecated": false,
+                        "description": "Trådens kjedeId fra Salesforce",
+                        "in": "path",
+                        "name": "traadId",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/List-DialogMelding"
+                                }
+                            }
+                        },
+                        "description": "Robotens egne meldinger i kronologisk rekkefølge. Tom liste hvis roboten ikke har sendt meldinger i tråden."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Forespørselen kunne ikke leses. For routes som tar en request-body: bodyen mangler, har feil Content-Type, eller er ikke gyldig JSON med de påkrevde feltene. For routes med parametere: en parameter mangler eller har ugyldig format. Feil i request-bodyen spesifiseres ikke i detalj, fordi meldingen fra deserialiseringen kan inneholde deler av bodyen."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Token mangler, er ugyldig eller utløpt, eller identen står ikke i tjenestens tillatelsesliste. Årsaken spesifiseres ikke i svaret."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Den underliggende tjenesten avviste tilgang til opplysningene om brukeren"
+                    },
+                    "404": {
+                        "description": "Fant ingen ressurs med den oppgitte identifikatoren. Svaret har tom body."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Uventet feil i tjenesten eller i en av de underliggende tjenestene"
+                    },
+                    "502": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HttpErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Salesforce-oppslaget feilet eller returnerte et ugyldig svar. Ingen meldinger returneres."
+                    }
+                },
+                "security": [
+                    {
+                        "auth-jwt": []
+                    }
+                ],
+                "summary": "Henter robotens egne meldinger i en tråd",
+                "tags": [
+                    "Dialog"
+                ]
+            },
+            "parameters": []
         },
         "/api/dialog/sendinfomelding": {
             "parameters": [],
