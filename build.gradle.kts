@@ -14,14 +14,14 @@ val nav_common_version = "4.2026.11.20_21.59-c0e8159bf802"
 val tjenestespec_version = "1.2021.02.22-10.45-4201aaea72fb"
 val modia_common_utils_version = "1.2026.08.06-12.11-d922f6248916"
 val junit_version = "6.1.3"
-val graphql_kotlin_version = "11.0.0"
+val graphql_kotlin_version = "11.1.0"
 val swagger_ui_version = "5.36.0"
 
 plugins {
     application
-    kotlin("jvm") version "2.4.21"
-    id("org.jetbrains.kotlin.plugin.serialization") version "2.4.21"
-    id("com.expediagroup.graphql") version "11.0.0"
+    kotlin("jvm") version "2.5.0"
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0"
+    id("com.expediagroup.graphql") version "11.1.0"
     id("org.openapi.generator") version "7.28.0"
 }
 
@@ -102,7 +102,7 @@ dependencies {
     testImplementation("io.ktor:ktor-server-test-host:$ktor_version")
     testImplementation("io.ktor:ktor-server-test-host-jvm:$ktor_version")
     testImplementation("io.ktor:ktor-client-mock-jvm:$ktor_version")
-    testImplementation("io.mockk:mockk:1.14.12")
+    testImplementation("io.mockk:mockk:1.14.13")
     testImplementation("org.junit.jupiter:junit-jupiter:$junit_version")
 }
 
