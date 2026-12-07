@@ -43,11 +43,21 @@ class SFClient(
                         header(HttpHeaders.Authorization, "Bearer ${oboTokenProvider.exchangeOnBehalfOfToken(token)}")
                     }
                 when (response.status) {
-                    HttpStatusCode.OK -> response.body<Henvendelse>()
-                    HttpStatusCode.NotFound -> null
-                    HttpStatusCode.Forbidden ->
+                    HttpStatusCode.OK -> {
+                        response.body<Henvendelse>()
+                    }
+
+                    HttpStatusCode.NotFound -> {
+                        null
+                    }
+
+                    HttpStatusCode.Forbidden -> {
                         throw WebStatusException("Salesforce avviste tilgang til tråden", HttpStatusCode.Forbidden)
-                    else -> throw leseFeil()
+                    }
+
+                    else -> {
+                        throw leseFeil()
+                    }
                 }
             } catch (_: JsonConvertException) {
                 throw leseFeil()

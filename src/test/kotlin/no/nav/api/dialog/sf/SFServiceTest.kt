@@ -8,13 +8,13 @@ import kotlinx.coroutines.runBlocking
 import no.nav.api.generated.sf.models.Henvendelse
 import no.nav.api.generated.sf.models.Melding
 import no.nav.api.generated.sf.models.MeldingFra.IdentType
-import no.nav.api.generated.sf.models.MeldingFra as SfMeldingFra
 import no.nav.plugins.WebStatusException
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import no.nav.api.generated.sf.models.MeldingFra as SfMeldingFra
 
 class SFServiceTest {
     private val client = mockk<SFClient>()

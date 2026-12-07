@@ -67,7 +67,12 @@ fun ApplicationCall.getJWTPrincipalSubject() =
 
 fun ApplicationCall.getJWTPrincipalIdent(): String {
     val jwtPrincipal = principal<JWTPrincipal>()
-    val ident = jwtPrincipal?.payload?.claims?.get(NAV_IDENT_CLAIM)?.asString() ?: jwtPrincipal?.subject?.uppercase()
+    val ident =
+        jwtPrincipal
+            ?.payload
+            ?.claims
+            ?.get(NAV_IDENT_CLAIM)
+            ?.asString() ?: jwtPrincipal?.subject?.uppercase()
     return ident?.takeIf { it.isNotBlank() }
         ?: throw WebStatusException("Robotident mangler", HttpStatusCode.Unauthorized)
 }

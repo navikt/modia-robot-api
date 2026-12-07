@@ -82,10 +82,12 @@ class TokenUtilsTest {
         subject: String? = null,
     ): JWTPrincipal {
         val token =
-            JWT.create().apply {
-                if (ident != null) withClaim(NAV_IDENT_CLAIM, ident)
-                if (subject != null) withSubject(subject)
-            }.sign(Algorithm.none())
+            JWT
+                .create()
+                .apply {
+                    if (ident != null) withClaim(NAV_IDENT_CLAIM, ident)
+                    if (subject != null) withSubject(subject)
+                }.sign(Algorithm.none())
         return JWTPrincipal(JWT.decode(token))
     }
 }

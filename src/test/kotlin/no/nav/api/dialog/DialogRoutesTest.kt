@@ -16,11 +16,11 @@ import no.nav.api.dialog.sf.*
 import no.nav.api.generated.sf.models.Henvendelse
 import no.nav.api.generated.sf.models.Melding
 import no.nav.api.generated.sf.models.MeldingFra.IdentType
-import no.nav.api.generated.sf.models.MeldingFra as SfMeldingFra
 import no.nav.mock.MockEnv
 import no.nav.plugins.*
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import no.nav.api.generated.sf.models.MeldingFra as SfMeldingFra
 
 class DialogRoutesTest {
     private val sfClient = mockk<SFClient>()
@@ -43,20 +43,36 @@ class DialogRoutesTest {
                 )
             coEvery { sfClient.hentHenvendelse(TRAAD, any()) } returns
                 henvendelse(
-                    meldinger = listOf(egen, egen.copy(fritekst = "ANNEN_ROBOTS_TEKST", fra = SfMeldingFra(IdentType.NAVIDENT, ANNEN_ROBOT))),
+                    meldinger =
+                        listOf(
+                            egen,
+                            egen.copy(fritekst = "ANNEN_ROBOTS_TEKST", fra = SfMeldingFra(IdentType.NAVIDENT, ANNEN_ROBOT)),
+                        ),
                 )
 
             val response = client.get(PATH)
 
             assertEquals(HttpStatusCode.OK, response.status)
             val body = response.bodyAsText()
-            val melding = Json.parseToJsonElement(body).jsonArray.single().jsonObject
+            val melding =
+                Json
+                    .parseToJsonElement(body)
+                    .jsonArray
+                    .single()
+                    .jsonObject
             assertEquals(
                 setOf("fritekst", "sendtDato", "lestDato", "kanal", "meldingsId", "sladding", "sladdet", "fra"),
                 melding.keys,
             )
             assertEquals("Egen melding", melding.getValue("fritekst").jsonPrimitive.content)
-            assertEquals(ROBOT, melding.getValue("fra").jsonObject.getValue("ident").jsonPrimitive.content)
+            assertEquals(
+                ROBOT,
+                melding
+                    .getValue("fra")
+                    .jsonObject
+                    .getValue("ident")
+                    .jsonPrimitive.content,
+            )
             assertEquals(
                 listOf(
                     DialogMelding(
