@@ -12,6 +12,7 @@ import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 import io.ktor.server.response.*
 import no.nav.Env
+import no.nav.utils.robotIdent
 import java.net.URL
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -30,6 +31,7 @@ private val mockJwt =
 fun Application.configureSecurity(
     disableSecurity: Boolean,
     env: Env,
+    jwkProvider: JwkProvider? = null,
 ) {
     if (disableSecurity) {
         authentication {
@@ -50,17 +52,15 @@ fun Application.configureSecurity(
 
     authentication {
         jwt(SECURITY_SCHEME_NAME) {
-            verifier(makeJwkProvider(env.jwksUrl))
+            verifier(jwkProvider ?: makeJwkProvider(env.jwksUrl), env.azureIssuer) {
+                withAudience(env.azureAppClientId)
+                withClaimPresence("exp")
+            }
             validate { credential ->
-                val hasLowercase = credential.payload.subject.contains(Regex("[a-z]"))
-                if (hasLowercase) {
-                    this@configureSecurity.log.warn("Detected subject with lowercase value: ${credential.payload.subject}")
-                }
-                when {
-                    credential.payload.audience == null -> null
-                    env.identAllowList.contains(credential.getSubject()) -> JWTPrincipal(credential.payload)
-                    else -> null
-                }
+                credential
+                    .robotIdent()
+                    ?.takeIf { it.isNotBlank() && it in env.identAllowList }
+                    ?.let { JWTPrincipal(credential.payload) }
             }
             challenge { _, _ ->
                 call.respond(HttpStatusCode.Unauthorized, UGYLDIG_TOKEN)
@@ -68,8 +68,6 @@ fun Application.configureSecurity(
         }
     }
 }
-
-private fun JWTPayloadHolder.getSubject(): String = payload.claims[NAV_IDENT_CLAIM]?.asString() ?: payload.subject.uppercase()
 
 private fun makeJwkProvider(jwksUrl: String): JwkProvider =
     JwkProviderBuilder(URL(jwksUrl))

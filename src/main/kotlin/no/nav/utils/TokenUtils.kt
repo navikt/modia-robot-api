@@ -1,11 +1,15 @@
 package no.nav.utils
 
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.auth.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 import no.nav.common.token_client.client.MachineToMachineTokenClient
 import no.nav.common.token_client.client.OnBehalfOfTokenClient
+import no.nav.plugins.NAV_IDENT_CLAIM
+import no.nav.plugins.UGYLDIG_TOKEN
+import no.nav.plugins.WebStatusException
 
 class DownstreamApi(
     val cluster: String,
@@ -61,3 +65,14 @@ fun ApplicationCall.getJWTPrincipalSubject() =
     checkNotNull(this.principal<JWTPrincipal>()?.subject) {
         "Could not extract subject from JWT"
     }
+
+internal fun JWTPayloadHolder.robotIdent(): String? = payload.claims[NAV_IDENT_CLAIM]?.asString() ?: payload.subject?.uppercase()
+
+fun ApplicationCall.getJWTPrincipalIdent(): String =
+    principal<JWTPrincipal>()
+        ?.robotIdent()
+        ?.takeIf { it.isNotBlank() }
+        ?: throw WebStatusException(
+            message = checkNotNull(UGYLDIG_TOKEN.message),
+            status = HttpStatusCode.Unauthorized,
+        )
