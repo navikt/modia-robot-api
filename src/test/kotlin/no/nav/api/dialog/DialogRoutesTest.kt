@@ -95,6 +95,34 @@ class DialogRoutesTest {
         }
 
     @Test
+    fun `returnerer lestDato ogsaa naar verdien er null`() =
+        testApplication {
+            val client = configureDialogApplication()
+            coEvery { sfClient.hentHenvendelse(TRAAD, any()) } returns
+                henvendelse(
+                    meldinger =
+                        listOf(
+                            Melding(
+                                sendtDato = "2026-01-01T10:00:00Z",
+                                fra = SfMeldingFra(IdentType.NAVIDENT, ROBOT),
+                                lestDato = null,
+                            ),
+                        ),
+                )
+
+            val response = client.get(PATH)
+
+            assertEquals(HttpStatusCode.OK, response.status)
+            val melding =
+                Json
+                    .parseToJsonElement(response.bodyAsText())
+                    .jsonArray
+                    .single()
+                    .jsonObject
+            assertEquals(JsonNull, melding.getValue("lestDato"))
+        }
+
+    @Test
     fun `avviser farlige eller sammensatte path-verdier foer oppslag`() =
         testApplication {
             val client = configureDialogApplication()
