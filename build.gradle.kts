@@ -4,13 +4,13 @@ import com.expediagroup.graphql.plugin.gradle.tasks.GraphQLDownloadSDLTask
 import com.expediagroup.graphql.plugin.gradle.tasks.GraphQLGenerateClientTask
 import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
-val ktor_version = "3.6.2"
+val ktor_version = "3.6.3"
 val kotlin_version = "2.0.21"
 val kotlinx_datetime_version = "0.8.0"
 val kompendium_version = "4.0.3"
-val logback_version = "1.6.8"
+val logback_version = "1.6.10"
 val logstash_version = "9.0"
-val prometeus_version = "1.18.0"
+val prometeus_version = "1.18.1"
 val nav_common_version = "4.2026.11.20_21.59-c0e8159bf802"
 val tjenestespec_version = "1.2021.02.22-10.45-4201aaea72fb"
 val modia_common_utils_version = "1.2026.08.06-12.11-d922f6248916"
